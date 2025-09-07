@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detective Artist AI - Clue Collection</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,opsz,wght@0,8..144,100..900;1,8..144,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <style type="text/tailwindcss">
+        body {
+            font-family: 'Roboto Serif', serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        
+        .image-stack {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .image-stack img {
+            position: absolute;
+            width: 200px;
+            height: 240px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            object-fit: cover;
+        }
+        
+        .image-stack img:nth-child(1) {
+            transform: translateX(-60px) rotateZ(-8deg);
+            z-index: 1;
+        }
+        
+        .image-stack img:nth-child(2) {
+            transform: translateX(0) rotateZ(0deg);
+            z-index: 3;
+            width: 220px;
+            height: 260px;
+        }
+        
+        .image-stack img:nth-child(3) {
+            transform: translateX(60px) rotateZ(8deg);
+            z-index: 1;
+        }
+        
+        .case-content {
+            max-width: 400px;
+        }
+
+        /* Accessibility */
+        .focus-visible:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center">
+    <!-- Main Container -->
+    <div class="main-container w-full max-w-4xl mx-auto p-4">
+        <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-lg border border-white/20">
+            <div class="p-8 md:p-12">
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-8">
+                    <div class="flex items-center space-x-3">
+                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                        <h1 class="text-xl font-medium text-gray-700">Clue Collection</h1>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button type="button" onclick="navigateToTranscription()" class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 hover:text-gray-700 transition-colors duration-300 focus-visible:focus" title="View Transcription">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </button>
+                        <button type="button" onclick="navigateToDetective()" class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 hover:text-gray-700 transition-colors duration-300 focus-visible:focus" title="Back to Detective Artist">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Main Content -->
+                <div class="content-grid grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <!-- Case Summary -->
+                    <div class="case-content">
+                        <h2 class="text-3xl font-semibold text-gray-900 mb-6" id="case-title">Case #008: The Silent Songbird</h2>
+                        <div class="bg-gray-50 rounded-2xl p-6">
+                            <p class="text-gray-700 leading-relaxed text-base" id="case-description">
+                                "The person of interest is female, early 20s. Witness reports mention a distinctive music note tattoo on her right wrist. She was wearing a vintage digital watch, possibly a Casio. She has a habit of humming a melody that no one recognizes. Last seen near an old record store, she appeared anxious, clutching a single, wilting white rose."
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Image Gallery -->
+                    <div class="flex items-center justify-center">
+                        <div class="image-stack" id="image-gallery">
+                            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6npPPN8n6LjZQRAl3o6ohUH6RyHJz4NJdUhmWolbOE8oE0T35VKNFffF0gEcIca2eWxi-do8ilMxI7fF7PpfxaG8GraMS3kKgRA-wzQgrWHjhJApjglSVMLn_mrWS8eeTf6XYslEO_0lee3mvBShP9ZfVDQVD77A8YhcwGa6a9F50O1Su02dd4swt44inqeAIE0YogJncpre9cX6syqduP6ZroBpKhqCuiQro9Yirlcq_xZE_CKm8vWTloHO8kEGoTI7IKlqeqNr2" alt="Vintage digital watch evidence" />
+                            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNh5ruggTwikuIZLqmVRtwvHQT-oHjIKrtLpUOwAiOvdgFOCXDKE9y9IZ8A9l3UL92szMklNtOjPNbJ9ek4xPZuYkAx4NGf3v6b6tO_J67M5Dh0LuOhvdrO6NwdiULp4QTDrTYUT3n_MknzwApbOj7sD9eQfgmhBauBxVLJ8tHRs57HeEBzbdhlavRKB3KCPiq-EZJiyBimdbVFgtpIlQCKG1itsmoZzjj68jpdMmkLaN1HY14Hg-GrC0iaJimci3jyYgiP99sFs5j" alt="Female suspect, early 20s" />
+                            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBPczFhU7jhJCDVVyoFe0ExTmnmbVPdtvtMyGg_0ElJMP5579iFQUDXuw402iITZ_bg4OUDZFPfAh5a0H-E_-2lE5SIabS5jsaNCrCkcJZqBxvUna6jxsedcI9MoxaNW84ZyTCLMFPs3M5Gye41Yx3DwNn_vhjKndpvHZbQMuypTMptLHjXgRLa4XpgI7ZHuARFkQ5Jx15-rBQ0bYXC9jQDEWFDTBd-zu1pNm2FZKlCe44l4ElyIS7xEgsdeHulkfDX24NUknJu1piW" alt="Music note tattoo evidence" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation Controls -->
+        <div class="flex items-center justify-center space-x-4 mt-6">
+            <button type="button" onclick="previousCase()" class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 hover:text-gray-700 transition-colors duration-300 focus-visible:focus" title="Previous Case">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+            </button>
+            <button type="button" onclick="nextCase()" class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 hover:text-gray-700 transition-colors duration-300 focus-visible:focus" title="Next Case">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Sample case data
+        const cases = [
+            {
+                id: "007",
+                title: "Case #007: The Midnight Pianist",
+                description: "A mysterious figure seen playing piano at abandoned venues across the city. Witnesses describe a tall, slender person with distinctive silver rings on both hands. Always wears a dark fedora and vintage coat. The suspect leaves behind a single white carnation on the piano bench after each performance.",
+                images: [
+                    "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=500&fit=crop&auto=format&q=80",
+                    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=500&fit=crop&crop=face&auto=format&q=80",
+                    "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=400&h=500&fit=crop&auto=format&q=80"
+                ]
+            },
+            {
+                id: "008",
+                title: "Case #008: The Silent Songbird",
+                description: "The person of interest is female, early 20s. Witness reports mention a distinctive music note tattoo on her right wrist. She was wearing a vintage digital watch, possibly a Casio. She has a habit of humming a melody that no one recognizes. Last seen near an old record store, she appeared anxious, clutching a single, wilting white rose.",
+                images: [
+                    "https://lh3.googleusercontent.com/aida-public/AB6AXuB6npPPN8n6LjZQRAl3o6ohUH6RyHJz4NJdUhmWolbOE8oE0T35VKNFffF0gEcIca2eWxi-do8ilMxI7fF7PpfxaG8GraMS3kKgRA-wzQgrWHjhJApjglSVMLn_mrWS8eeTf6XYslEO_0lee3mvBShP9ZfVDQVD77A8YhcwGa6a9F50O1Su02dd4swt44inqeAIE0YogJncpre9cX6syqduP6ZroBpKhqCuiQro9Yirlcq_xZE_CKm8vWTloHO8kEGoTI7IKlqeqNr2",
+                    "https://lh3.googleusercontent.com/aida-public/AB6AXuDNh5ruggTwikuIZLqmVRtwvHQT-oHjIKrtLpUOwAiOvdgFOCXDKE9y9IZ8A9l3UL92szMklNtOjPNbJ9ek4xPZuYkAx4NGf3v6b6tO_J67M5Dh0LuOhvdrO6NwdiULp4QTDrTYUT3n_MknzwApbOj7sD9eQfgmhBauBxVLJ8tHRs57HeEBzbdhlavRKB3KCPiq-EZJiyBimdbVFgtpIlQCKG1itsmoZzjj68jpdMmkLaN1HY14Hg-GrC0iaJimci3jyYgiP99sFs5j",
+                    "https://lh3.googleusercontent.com/aida-public/AB6AXuBPczFhU7jhJCDVVyoFe0ExTmnmbVPdtvtMyGg_0ElJMP5579iFQUDXuw402iITZ_bg4OUDZFPfAh5a0H-E_-2lE5SIabS5jsaNCrCkcJZqBxvUna6jxsedcI9MoxaNW84ZyTCLMFPs3M5Gye41Yx3DwNn_vhjKndpvHZbQMuypTMptLHjXgRLa4XpgI7ZHuARFkQ5Jx15-rBQ0bYXC9jQDEWFDTBd-zu1pNm2FZKlCe44l4ElyIS7xEgsdeHulkfDX24NUknJu1piW"
+                ]
+            },
+            {
+                id: "009",
+                title: "Case #009: The Urban Artist",
+                description: "Street artist spotted creating murals in the early morning hours. Male, approximately 30 years old, with paint-stained cargo pants and a distinctive backpack covered in patches. Witnesses report seeing him wearing noise-canceling headphones and carrying multiple spray cans. Always leaves a small signature - a stylized eye symbol.",
+                images: [
+                    "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=500&fit=crop&crop=face&auto=format&q=80",
+                    "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=500&fit=crop&auto=format&q=80",
+                    "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=400&h=500&fit=crop&auto=format&q=80"
+                ]
+            }
+        ];
+
+        let currentCaseIndex = 1; // Start with case #008
+
+        function displayCase(index) {
+            const case_data = cases[index];
+            document.getElementById('case-title').textContent = case_data.title;
+            document.getElementById('case-description').textContent = case_data.description;
+            
+            const gallery = document.getElementById('image-gallery');
+            gallery.innerHTML = '';
+            
+            case_data.images.forEach((src, i) => {
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = `Evidence ${i + 1} for ${case_data.title}`;
+                gallery.appendChild(img);
+            });
+        }
+
+        function nextCase() {
+            currentCaseIndex = (currentCaseIndex + 1) % cases.length;
+            displayCase(currentCaseIndex);
+        }
+
+        function previousCase() {
+            currentCaseIndex = (currentCaseIndex - 1 + cases.length) % cases.length;
+            displayCase(currentCaseIndex);
+        }
+
+        function navigateToDetective() {
+            window.location.href = 'detective-artist-ai-clean.html';
+        }
+
+        function navigateToTranscription() {
+            window.location.href = 'transcription.html';
+        }
+
+        // Initialize with current case
+        displayCase(currentCaseIndex);
+    </script>
+</body>
+</html>

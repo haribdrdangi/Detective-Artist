@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detective Artist AI - Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Serif:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto Serif', serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        
+        .demo-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .demo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .demo-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-6xl mx-auto">
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">Detective Artist AI</h1>
+            <p class="text-xl text-gray-600">AI-powered suspect identification and case management system</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Live Chat Interface -->
+            <div class="demo-card rounded-3xl p-8">
+                <div class="mb-6">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=400&fit=crop&crop=face&auto=format&q=80" 
+                         alt="Detective Artist AI Live Chat Interface" 
+                         class="demo-image">
+                </div>
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">Live Chat Interface</h2>
+                <p class="text-gray-600 mb-6 leading-relaxed">
+                    Interactive voice-powered suspect description interface with real-time AI image generation. 
+                    Describe suspects using natural speech and watch as AI creates visual representations.
+                </p>
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">Voice Recognition</span>
+                    <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">Real-time Audio</span>
+                    <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">AI Generation</span>
+                </div>
+                <a href="detective-artist-ai-clean.html" 
+                   class="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors duration-300">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                    </svg>
+                    Start Voice Session
+                </a>
+            </div>
+            
+            <!-- Clue Collection Interface -->
+            <div class="demo-card rounded-3xl p-8">
+                <div class="mb-6">
+                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNh5ruggTwikuIZLqmVRtwvHQT-oHjIKrtLpUOwAiOvdgFOCXDKE9y9IZ8A9l3UL92szMklNtOjPNbJ9ek4xPZuYkAx4NGf3v6b6tO_J67M5Dh0LuOhvdrO6NwdiULp4QTDrTYUT3n_MknzwApbOj7sD9eQfgmhBauBxVLJ8tHRs57HeEBzbdhlavRKB3KCPiq-EZJiyBimdbVFgtpIlQCKG1itsmoZzjj68jpdMmkLaN1HY14Hg-GrC0iaJimci3jyYgiP99sFs5j" 
+                         alt="Clue Collection Interface" 
+                         class="demo-image">
+                </div>
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">Clue Collection</h2>
+                <p class="text-gray-600 mb-6 leading-relaxed">
+                    Comprehensive case management system with organized evidence galleries and detailed case summaries. 
+                    Navigate through different cases and review collected evidence.
+                </p>
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <span class="px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm">Case Management</span>
+                    <span class="px-3 py-1 bg-teal-100 text-teal-800 rounded-full text-sm">Evidence Gallery</span>
+                    <span class="px-3 py-1 bg-pink-100 text-pink-800 rounded-full text-sm">Navigation</span>
+                </div>
+                <a href="clue-collection.html" 
+                   class="inline-flex items-center px-6 py-3 bg-gray-800 text-white rounded-xl hover:bg-gray-900 transition-colors duration-300">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                    View Collection
+                </a>
+            </div>
+        </div>
+        
+        <div class="text-center mt-12">
+            <div class="demo-card rounded-2xl p-6 inline-block">
+                <p class="text-gray-600">
+                    <strong>Navigation:</strong> Use the collection icon in the top-right of the Live Chat interface to switch between views
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Detective Artist AI - Chat Transcription</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,opsz,wght@0,8..144,100..900;1,8..144,100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        body {
+            font-family: 'Roboto Serif', serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        @keyframes wave {
+            0%,
+            40%,
+            100% {
+                transform: scaleY(0.4);
+            }
+            20% {
+                transform: scaleY(1);
+            }
+        }
+
+        /* Smooth text reflow */
+        .chat-message {
+            transition: max-width 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center">
+    <!-- Main Container -->
+    <div class="main-container w-full max-w-4xl mx-auto p-4">
+        <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-lg border border-white/20">
+            <div class="p-8 md:p-12">
+                <div class="w-full flex flex-col" id="chat-panel">
+<div class="flex justify-between items-center mb-6">
+<div class="flex items-center space-x-3">
+<button type="button" onclick="navigateToClueCollection()" class="text-gray-800 hover:text-gray-900 transition-colors duration-300" title="Back to Clue Collection" aria-label="Navigate back to Clue Collection">
+<span class="material-symbols-outlined text-3xl" aria-hidden="true">arrow_back</span>
+</button>
+<div>
+<h1 class="text-xl font-medium text-gray-800">Case #008: The Silent Songbird</h1>
+<p class="text-sm text-gray-600">Transcription &amp; Media</p>
+</div>
+</div>
+<div class="flex items-center space-x-2">
+<button type="button" class="p-2 rounded-full hover:bg-white/30 transition-colors duration-300" title="Share transcription">
+<span class="material-symbols-outlined text-gray-700">ios_share</span>
+</button>
+<div class="relative">
+<button type="button" onclick="toggleMoreMenu()" class="p-2 rounded-full hover:bg-white/30 transition-colors duration-300" title="More options" id="more-menu-btn">
+<span class="material-symbols-outlined text-gray-700">more_vert</span>
+</button>
+<div class="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 hidden z-10" id="more-menu">
+<div class="py-2">
+<button type="button" onclick="navigateToDetectiveArtist()" class="w-full px-4 py-2 text-left text-gray-700 hover:bg-gray-100 transition-colors duration-200 flex items-center space-x-2">
+<span class="material-symbols-outlined text-lg">mic</span>
+<span>Continue Live Chat</span>
+</button>
+<button type="button" class="w-full px-4 py-2 text-left text-gray-700 hover:bg-gray-100 transition-colors duration-200 flex items-center space-x-2">
+<span class="material-symbols-outlined text-lg">download</span>
+<span>Export Transcription</span>
+</button>
+<button type="button" class="w-full px-4 py-2 text-left text-gray-700 hover:bg-gray-100 transition-colors duration-200 flex items-center space-x-2">
+<span class="material-symbols-outlined text-lg">settings</span>
+<span>Settings</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+                <main class="flex-grow overflow-y-auto scrollbar-thin max-h-[70vh]" role="main" aria-label="Chat transcription">
+                    <div class="space-y-6 pr-4">
+<div class="flex justify-end items-start gap-4">
+<div class="flex-1">
+<p class="font-semibold text-gray-900 text-right">Detective AI</p>
+<div class="mt-1 p-4 rounded-xl bg-indigo-100/60 text-gray-800 text-sm ml-auto max-w-md chat-message"> "Alright, tell me everything you remember. Start from when you first saw her." </div>
+</div>
+<div class="w-10 h-10 rounded-full bg-indigo-200/80 flex-shrink-0 flex items-center justify-center text-indigo-800 font-bold text-lg">AI</div>
+</div>
+<div class="flex items-start gap-4">
+<div class="w-10 h-10 rounded-full bg-blue-300/80 flex-shrink-0 flex items-center justify-center text-white font-bold text-lg">W</div>
+<div class="flex-1">
+<p class="font-semibold text-gray-900">Witness</p>
+<div class="mt-1 p-4 rounded-xl bg-white/40 text-gray-800 text-sm max-w-md chat-message"> "She was young, maybe early 20s. The first thing I noticed was this tattoo on her wrist... it was a music note. She was wearing one of those old digital watches, you know? Like a Casio. Looked like this." </div>
+</div>
+</div>
+<div class="flex justify-end items-start gap-4">
+<div class="flex-1">
+<p class="font-semibold text-gray-900 text-right">Detective AI</p>
+<div class="mt-1 space-y-3 ml-auto max-w-md">
+<p class="p-4 rounded-xl bg-indigo-100/60 text-gray-800 text-sm chat-message">"Generating images based on your description..."</p>
+<div class="grid grid-cols-2 gap-2 mt-3">
+<div class="relative rounded-lg overflow-hidden">
+<img src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6npPPN8n6LjZQRAl3o6ohUH6RyHJz4NJdUhmWolbOE8oE0T35VKNFffF0gEcIca2eWxi-do8ilMxI7fF7PpfxaG8GraMS3kKgRA-wzQgrWHjhJApjglSVMLn_mrWS8eeTf6XYslEO_0lee3mvBShP9ZfVDQVD77A8YhcwGa6a9F50O1Su02dd4swt44inqeAIE0YogJncpre9cX6syqduP6ZroBpKhqCuiQro9Yirlcq_xZE_CKm8vWTloHO8kEGoTI7IKlqeqNr2" alt="Vintage digital watch" class="w-full h-20 object-cover">
+<div class="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs p-1 text-center">Watch</div>
+</div>
+<div class="relative rounded-lg overflow-hidden">
+<img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBPczFhU7jhJCDVVyoFe0ExTmnmbVPdtvtMyGg_0ElJMP5579iFQUDXuw402iITZ_bg4OUDZFPfAh5a0H-E_-2lE5SIabS5jsaNCrCkcJZqBxvUna6jxsedcI9MoxaNW84ZyTCLMFPs3M5Gye41Yx3DwNn_vhjKndpvHZbQMuypTMptLHjXgRLa4XpgI7ZHuARFkQ5Jx15-rBQ0bYXC9jQDEWFDTBd-zu1pNm2FZKlCe44l4ElyIS7xEgsdeHulkfDX24NUknJu1piW" alt="Music note tattoo" class="w-full h-20 object-cover">
+<div class="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs p-1 text-center">Tattoo</div>
+</div>
+</div>
+</div>
+</div>
+<div class="w-10 h-10 rounded-full bg-indigo-200/80 flex-shrink-0 flex items-center justify-center text-indigo-800 font-bold text-lg">AI</div>
+</div>
+<div class="flex justify-end items-start gap-4">
+<div class="flex-1">
+<p class="font-semibold text-gray-900 text-right">Detective AI</p>
+<div class="mt-1 p-4 rounded-xl bg-indigo-100/60 text-gray-800 text-sm ml-auto max-w-md chat-message"> "Interesting. Anything else? Her behavior, what she was doing?" </div>
+</div>
+<div class="w-10 h-10 rounded-full bg-indigo-200/80 flex-shrink-0 flex items-center justify-center text-indigo-800 font-bold text-lg">AI</div>
+</div>
+<div class="flex items-start gap-4">
+<div class="w-10 h-10 rounded-full bg-blue-300/80 flex-shrink-0 flex items-center justify-center text-white font-bold text-lg">W</div>
+<div class="flex-1">
+<p class="font-semibold text-gray-900">Witness</p>
+<div class="mt-1 p-4 rounded-xl bg-white/40 text-gray-800 text-sm max-w-md chat-message">
+<p>"She seemed... nervous. Kept looking over her shoulder. And she was humming this tune, a really strange, haunting melody. I've never heard it before. She was also holding a single white rose, but it was wilting."</p>
+</div>
+</div>
+</div>
+<div class="flex justify-end items-start gap-4 mt-4">
+<div class="flex-1">
+<p class="font-semibold text-gray-900 text-right">Detective AI</p>
+<div class="mt-1 ml-auto max-w-md">
+<p class="p-4 rounded-xl bg-indigo-100/60 text-gray-800 text-sm chat-message">"Generating final composite and rose image..."</p>
+<div class="grid grid-cols-2 gap-2 mt-3">
+<div class="relative rounded-lg overflow-hidden">
+<img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNh5ruggTwikuIZLqmVRtwvHQT-oHjIKrtLpUOwAiOvdgFOCXDKE9y9IZ8A9l3UL92szMklNtOjPNbJ9ek4xPZuYkAx4NGf3v6b6tO_J67M5Dh0LuOhvdrO6NwdiULp4QTDrTYUT3n_MknzwApbOj7sD9eQfgmhBauBxVLJ8tHRs57HeEBzbdhlavRKB3KCPiq-EZJiyBimdbVFgtpIlQCKG1itsmoZzjj68jpdMmkLaN1HY14Hg-GrC0iaJimci3jyYgiP99sFs5j" alt="Final composite" class="w-full h-20 object-cover">
+<div class="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs p-1 text-center">Suspect</div>
+</div>
+<div class="relative rounded-lg overflow-hidden">
+<img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYKPmaQeWTLaf8V6qSHIl6UKndrbO9YiR6rvO7ZaRCm-ngHGrwuTXz-cnkzzDvCTpaE-2U2gPJ2QVYr2KqmBdFuzNpzJkWmq9g_hvgUQdkf4HyyNzJe_UosgcD08yp9rAABUOTCpM0BdJusXvAuT478j_NsxOpd4L7HR5sjQtXHc7RefA5Z_tz24R8IvuT5-dF5TMHVoQaWa2Ce03verQzlHzMTabPxWo7BGVPyERk5o8iQcVDm242jE0kRsE5wtbFdSGFUqUGzzkc" alt="Wilting rose" class="w-full h-20 object-cover">
+<div class="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs p-1 text-center">Rose</div>
+</div>
+</div>
+</div>
+</div>
+<div class="w-10 h-10 rounded-full bg-indigo-200/80 flex-shrink-0 flex items-center justify-center text-indigo-800 font-bold text-lg">AI</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation functions with error handling
+        function navigateToClueCollection() {
+            try {
+                window.location.href = 'clue-collection.html';
+            } catch (error) {
+                console.error('Navigation error:', error);
+                alert('Unable to navigate to Clue Collection. Please try again.');
+            }
+        }
+
+        function navigateToDetectiveArtist() {
+            try {
+                // Store current transcription context for continuity
+                const context = {
+                    caseId: '008',
+                    caseTitle: 'Case #008: The Silent Songbird',
+                    lastMessage: 'Continue conversation with historical context...',
+                    timestamp: new Date().toISOString()
+                };
+                localStorage.setItem('transcriptionContext', JSON.stringify(context));
+                window.location.href = 'detective-artist-ai-clean.html';
+            } catch (error) {
+                console.error('Navigation error:', error);
+                alert('Unable to navigate to Detective Artist. Please try again.');
+            }
+        }
+
+
+
+        // More menu toggle
+        function toggleMoreMenu() {
+            const menu = document.getElementById('more-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('more-menu');
+            const button = document.getElementById('more-menu-btn');
+
+            if (menu && !menu.contains(event.target) && !button.contains(event.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+
+    </script>
+
+</body></html>"

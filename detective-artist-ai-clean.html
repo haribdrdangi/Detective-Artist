@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detective Artist</title>
+    
+    <!-- Preload Critical Resources -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Stylesheets -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Serif:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Roboto Serif', serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        
+        /* Remove duplicate voice wave - using only microphone button animation */
+        
+        /* Microphone Button Styles */
+        .mic-button {
+            width: 96px;
+            height: 96px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.4);
+        }
+        
+        .mic-button:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 25px 0 rgba(59, 130, 246, 0.5);
+        }
+        
+        .mic-button:active {
+            transform: translateY(0) scale(1);
+        }
+        
+        /* Listening State - Transform to Wave Equalizer */
+        .mic-button.listening {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        
+        .mic-button.listening .mic-icon {
+            display: none;
+        }
+        
+        .mic-button.listening .wave-equalizer {
+            display: flex;
+        }
+        
+        .wave-equalizer {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 32px;
+        }
+
+        .wave-equalizer span {
+            width: 4px;
+            background: white;
+            border-radius: 2px;
+            transition: height 0.1s ease-out;
+            will-change: height;
+            min-height: 4px;
+        }
+
+        .wave-equalizer span:nth-child(1) { height: 8px; }
+        .wave-equalizer span:nth-child(2) { height: 16px; }
+        .wave-equalizer span:nth-child(3) { height: 12px; }
+        .wave-equalizer span:nth-child(4) { height: 20px; }
+        .wave-equalizer span:nth-child(5) { height: 10px; }
+        .wave-equalizer span:nth-child(6) { height: 14px; }
+        .wave-equalizer span:nth-child(7) { height: 18px; }
+
+        /* Physics-based animation for when no real audio */
+        .wave-equalizer.animated span {
+            animation: equalizer 0.8s infinite ease-in-out;
+        }
+
+        .wave-equalizer.animated span:nth-child(1) { animation-delay: -0.7s; }
+        .wave-equalizer.animated span:nth-child(2) { animation-delay: -0.6s; }
+        .wave-equalizer.animated span:nth-child(3) { animation-delay: -0.5s; }
+        .wave-equalizer.animated span:nth-child(4) { animation-delay: -0.4s; }
+        .wave-equalizer.animated span:nth-child(5) { animation-delay: -0.3s; }
+        .wave-equalizer.animated span:nth-child(6) { animation-delay: -0.2s; }
+        .wave-equalizer.animated span:nth-child(7) { animation-delay: -0.1s; }
+
+        @keyframes equalizer {
+            0%, 100% {
+                transform: scaleY(0.3);
+                opacity: 0.7;
+            }
+            50% {
+                transform: scaleY(1.2);
+                opacity: 1;
+            }
+        }
+        
+        /* Enhanced Image Container */
+        .suspect-image {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        
+        .suspect-image:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .suspect-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .suspect-image:hover img {
+            transform: scale(1.02);
+        }
+        
+        /* Status Text Animation */
+        .status-text {
+            transition: all 0.3s ease;
+        }
+        
+        .status-text.listening {
+            color: #10b981;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+            
+            .content-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .quote-text {
+                font-size: 2rem;
+                line-height: 1.2;
+            }
+        }
+        
+        /* Accessibility */
+        .focus-visible:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            .voice-wave span,
+            .wave-equalizer span {
+                animation: none;
+            }
+            
+            .mic-button {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+    <!-- Main Container -->
+    <div class="main-container w-full max-w-4xl mx-auto p-4">
+        <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-lg border border-white/20">
+            <div class="p-8 md:p-12">
+                
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-8">
+                    <div class="flex items-center space-x-3">
+                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                        </svg>
+                        <h1 class="text-xl font-medium text-gray-700">Detective Artist</h1>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button type="button" onclick="navigateToTranscription()" class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 hover:text-gray-700 transition-colors duration-300 focus-visible:focus" title="View Transcription">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </button>
+                        <button type="button" onclick="navigateToClueCollection()" class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 hover:text-gray-700 transition-colors duration-300 focus-visible:focus" title="View Clue Collection">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                            </svg>
+                        </button>
+                        <button type="button" class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 hover:text-gray-700 transition-colors duration-300 focus-visible:focus" title="Close">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Main Content -->
+                <div class="content-grid grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    
+                    <!-- Left Column: Voice Interface -->
+                    <div class="flex flex-col justify-center h-full">
+                        
+                        <!-- Main Quote -->
+                        <div class="text-left mb-10">
+                            <p class="quote-text text-4xl font-light text-gray-800 leading-snug">
+                                "Okay, I'm listening. Describe the suspect..."
+                            </p>
+                        </div>
+                        
+                        <!-- Voice wave removed - using only microphone button animation -->
+                        
+                        <!-- Voice Control -->
+                        <div class="flex items-center space-x-6">
+                            <button 
+                                class="mic-button focus-visible:focus" 
+                                id="mic-button"
+                                aria-label="Start voice recording"
+                                type="button"
+                            >
+                                <!-- Microphone Icon -->
+                                <div class="mic-icon">
+                                    <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                                    </svg>
+                                </div>
+                                
+                                <!-- Enhanced Wave Equalizer (Hidden by default) -->
+                                <div class="wave-equalizer" id="wave-equalizer">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                            </button>
+                            
+                            <!-- Status Text -->
+                            <span class="status-text text-gray-500 text-sm font-medium" id="status-text">
+                                Listening...
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Column: Suspect Image -->
+                    <div class="aspect-square">
+                        <div class="suspect-image h-full">
+                            <img 
+                                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=600&fit=crop&crop=face&auto=format&q=80"
+                                alt="AI generated suspect image based on witness description"
+                                class="w-full h-full"
+                                id="suspect-image"
+                            />
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Enhanced JavaScript with Real Voice Functionality -->
+    <script>
+        class VoiceDetectiveAI {
+            constructor() {
+                this.isListening = false;
+                this.audioContext = null;
+                this.mediaStream = null;
+                this.analyser = null;
+                this.dataArray = null;
+                this.animationId = null;
+
+                // DOM elements
+                this.micButton = document.getElementById('mic-button');
+                this.statusText = document.getElementById('status-text');
+                this.waveEqualizer = document.getElementById('wave-equalizer');
+                this.waveBars = this.waveEqualizer.querySelectorAll('span');
+
+                this.init();
+            }
+
+            async init() {
+                this.micButton.addEventListener('click', () => this.toggleListening());
+
+                // Keyboard shortcut - Space to toggle
+                document.addEventListener('keydown', (e) => {
+                    if (e.code === 'Space' && e.target === document.body) {
+                        e.preventDefault();
+                        this.toggleListening();
+                    }
+                });
+
+                // Initialize Web Audio API
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (error) {
+                    console.warn('Web Audio API not supported:', error);
+                    this.fallbackToAnimation();
+                }
+            }
+
+            async toggleListening() {
+                if (this.isListening) {
+                    await this.stopListening();
+                } else {
+                    await this.startListening();
+                }
+            }
+
+            async startListening() {
+                try {
+                    // Request microphone permission
+                    this.mediaStream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            echoCancellation: true,
+                            noiseSuppression: true,
+                            autoGainControl: true
+                        }
+                    });
+
+                    this.isListening = true;
+                    this.updateUIState(true);
+
+                    // Set up audio analysis
+                    await this.setupAudioAnalysis();
+
+                    // Start real-time visualization
+                    this.startVisualization();
+
+                } catch (error) {
+                    console.error('Error accessing microphone:', error);
+                    this.handleMicrophoneError(error);
+                }
+            }
+
+            async setupAudioAnalysis() {
+                if (!this.audioContext || !this.mediaStream) return;
+
+                // Resume audio context if suspended
+                if (this.audioContext.state === 'suspended') {
+                    await this.audioContext.resume();
+                }
+
+                // Create audio nodes
+                const source = this.audioContext.createMediaStreamSource(this.mediaStream);
+                this.analyser = this.audioContext.createAnalyser();
+
+                // Configure analyser
+                this.analyser.fftSize = 256;
+                this.analyser.smoothingTimeConstant = 0.8;
+
+                // Connect nodes
+                source.connect(this.analyser);
+
+                // Create data array for frequency analysis
+                const bufferLength = this.analyser.frequencyBinCount;
+                this.dataArray = new Uint8Array(bufferLength);
+            }
+
+            startVisualization() {
+                const visualize = () => {
+                    if (!this.isListening) return;
+
+                    this.animationId = requestAnimationFrame(visualize);
+
+                    if (this.analyser && this.dataArray) {
+                        // Get frequency data
+                        this.analyser.getByteFrequencyData(this.dataArray);
+
+                        // Update wave bars based on real audio
+                        this.updateWaveBars(this.dataArray);
+                    }
+                };
+
+                visualize();
+            }
+
+            updateWaveBars(frequencyData) {
+                const barCount = this.waveBars.length;
+                const dataStep = Math.floor(frequencyData.length / barCount);
+
+                this.waveBars.forEach((bar, index) => {
+                    // Get frequency data for this bar
+                    const dataIndex = index * dataStep;
+                    const amplitude = frequencyData[dataIndex] || 0;
+
+                    // Convert amplitude to height (4px to 28px range)
+                    const minHeight = 4;
+                    const maxHeight = 28;
+                    const normalizedAmplitude = amplitude / 255;
+                    const height = minHeight + (normalizedAmplitude * (maxHeight - minHeight));
+
+                    // Apply smooth transition
+                    bar.style.height = `${height}px`;
+
+                    // Add subtle opacity variation
+                    bar.style.opacity = 0.7 + (normalizedAmplitude * 0.3);
+                });
+            }
+
+            async stopListening() {
+                this.isListening = false;
+                this.updateUIState(false);
+
+                // Stop animation
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                    this.animationId = null;
+                }
+
+                // Stop media stream
+                if (this.mediaStream) {
+                    this.mediaStream.getTracks().forEach(track => track.stop());
+                    this.mediaStream = null;
+                }
+
+                // Reset wave bars
+                this.resetWaveBars();
+
+                // Simulate processing
+                this.statusText.textContent = 'Processing...';
+                setTimeout(() => {
+                    this.generateNewImage();
+                }, 1500);
+            }
+
+            updateUIState(listening) {
+                if (listening) {
+                    this.micButton.classList.add('listening');
+                    this.micButton.setAttribute('aria-label', 'Stop voice recording');
+                    this.statusText.textContent = 'Listening...';
+                    this.statusText.classList.add('listening');
+                } else {
+                    this.micButton.classList.remove('listening');
+                    this.micButton.setAttribute('aria-label', 'Start voice recording');
+                    this.statusText.classList.remove('listening');
+                }
+            }
+
+            resetWaveBars() {
+                const defaultHeights = [8, 16, 12, 20, 10, 14, 18];
+                this.waveBars.forEach((bar, index) => {
+                    bar.style.height = `${defaultHeights[index]}px`;
+                    bar.style.opacity = '1';
+                });
+            }
+
+            handleMicrophoneError(error) {
+                let message = 'Ready to listen';
+
+                if (error.name === 'NotAllowedError') {
+                    message = 'Microphone access denied';
+                } else if (error.name === 'NotFoundError') {
+                    message = 'No microphone found';
+                } else {
+                    message = 'Microphone error';
+                }
+
+                this.statusText.textContent = message;
+                this.fallbackToAnimation();
+            }
+
+            fallbackToAnimation() {
+                // Use CSS animation as fallback
+                this.waveEqualizer.classList.add('animated');
+
+                // Override toggle behavior for fallback
+                this.micButton.addEventListener('click', () => {
+                    this.isListening = !this.isListening;
+                    this.updateUIState(this.isListening);
+
+                    if (this.isListening) {
+                        setTimeout(() => {
+                            if (this.isListening) {
+                                this.isListening = false;
+                                this.updateUIState(false);
+                                this.generateNewImage();
+                            }
+                        }, 3000);
+                    }
+                });
+            }
+
+            generateNewImage() {
+                const suspectImages = [
+                    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=600&fit=crop&crop=face&auto=format&q=80',
+                    'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600&h=600&fit=crop&crop=face&auto=format&q=80',
+                    'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&h=600&fit=crop&crop=face&auto=format&q=80',
+                    'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600&h=600&fit=crop&crop=face&auto=format&q=80'
+                ];
+
+                const currentImg = document.getElementById('suspect-image');
+                const randomImage = suspectImages[Math.floor(Math.random() * suspectImages.length)];
+
+                // Smooth image transition
+                currentImg.style.transition = 'opacity 0.3s ease';
+                currentImg.style.opacity = '0.3';
+
+                setTimeout(() => {
+                    currentImg.src = randomImage;
+                    currentImg.style.opacity = '1';
+                    this.statusText.textContent = 'Image generated';
+
+                    // Reset status after 2 seconds
+                    setTimeout(() => {
+                        this.statusText.textContent = 'Ready to listen';
+                    }, 2000);
+                }, 300);
+            }
+        }
+
+        // Navigation functions
+        function navigateToClueCollection() {
+            window.location.href = 'clue-collection.html';
+        }
+
+        function navigateToTranscription() {
+            // Store current conversation context for continuity
+            localStorage.setItem('detectiveContext', JSON.stringify({
+                timestamp: new Date().toISOString(),
+                status: 'conversation_in_progress',
+                lastActivity: 'voice_interaction'
+            }));
+            window.location.href = 'transcription.html';
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new VoiceDetectiveAI();
+        });
+    </script>
+</body>
+</html>

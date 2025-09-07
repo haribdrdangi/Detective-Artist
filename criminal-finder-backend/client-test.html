@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criminal Finder Backend Test</title>
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .container {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .status.connected {
+            background: #4CAF50;
+        }
+        .status.disconnected {
+            background: #f44336;
+        }
+        .status.warning {
+            background: #ff9800;
+        }
+        .log {
+            background: #333;
+            padding: 10px;
+            border-radius: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .image-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .generated-image {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #555;
+            border-radius: 5px;
+            background: #333;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Criminal Finder Backend Test</h1>
+    
+    <div class="container">
+        <h2>Connection Status</h2>
+        <div id="status" class="status disconnected">Disconnected</div>
+        <button id="connectBtn" onclick="connect()">Connect to Backend</button>
+        <button id="disconnectBtn" onclick="disconnect()" disabled>Disconnect</button>
+    </div>
+
+    <div class="container">
+        <h2>Detective Session</h2>
+        <button id="startSessionBtn" onclick="startDetectiveSession()" disabled>Start Detective Session</button>
+        <button id="endSessionBtn" onclick="endDetectiveSession()" disabled>End Session</button>
+        <div id="sessionStatus"></div>
+    </div>
+
+    <div class="container">
+        <h2>Voice Input Simulation</h2>
+        <p>Simulate voice input with text (for testing without microphone):</p>
+        <input type="text" id="voiceInput" placeholder="Enter witness description..." />
+        <button id="sendVoiceBtn" onclick="simulateVoiceInput()" disabled>Send Voice Input</button>
+    </div>
+
+    <div class="container">
+        <h2>Image Generation</h2>
+        <input type="text" id="imageDescription" placeholder="Enter suspect description for image generation..." />
+        <button id="generateImageBtn" onclick="generateImage()" disabled>Generate Criminal Face</button>
+        <button id="generateAnglesBtn" onclick="generateMultipleAngles()" disabled>Generate Multiple Angles</button>
+        
+        <div id="imageContainer" class="image-container" style="display: none;">
+            <h3>Generated Image:</h3>
+            <img id="generatedImage" class="generated-image" />
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Server Status</h2>
+        <button onclick="checkServerStatus()">Check Server Status</button>
+        <div id="serverStatus"></div>
+    </div>
+
+    <div class="container">
+        <h2>Activity Log</h2>
+        <button onclick="clearLog()">Clear Log</button>
+        <div id="log" class="log"></div>
+    </div>
+
+    <script>
+        let socket = null;
+        let isConnected = false;
+        let sessionActive = false;
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${type.toUpperCase()}: ${message}\n`;
+            logDiv.textContent += logEntry;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(logEntry);
+        }
+
+        function updateStatus(status, message) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${status}`;
+        }
+
+        function updateButtons() {
+            document.getElementById('connectBtn').disabled = isConnected;
+            document.getElementById('disconnectBtn').disabled = !isConnected;
+            document.getElementById('startSessionBtn').disabled = !isConnected || sessionActive;
+            document.getElementById('endSessionBtn').disabled = !isConnected || !sessionActive;
+            document.getElementById('sendVoiceBtn').disabled = !isConnected || !sessionActive;
+            document.getElementById('generateImageBtn').disabled = !isConnected;
+            document.getElementById('generateAnglesBtn').disabled = !isConnected;
+        }
+
+        function connect() {
+            try {
+                socket = io('http://localhost:3001');
+                
+                socket.on('connect', () => {
+                    isConnected = true;
+                    updateStatus('connected', 'Connected to Criminal Finder Backend');
+                    updateButtons();
+                    log('Connected to backend server');
+                });
+
+                socket.on('disconnect', () => {
+                    isConnected = false;
+                    sessionActive = false;
+                    updateStatus('disconnected', 'Disconnected from Backend');
+                    updateButtons();
+                    log('Disconnected from backend server');
+                });
+
+                socket.on('detective-session-started', (data) => {
+                    sessionActive = true;
+                    updateButtons();
+                    log(`Detective session started: ${data.sessionId}`);
+                    document.getElementById('sessionStatus').textContent = `Session Active: ${data.sessionId}`;
+                });
+
+                socket.on('detective-response', (data) => {
+                    log(`Detective response: ${data.text}`);
+                    if (data.shouldGenerateImage) {
+                        log('Detective suggests generating image');
+                    }
+                });
+
+                socket.on('criminal-face-generated', (data) => {
+                    log('Criminal face generated successfully');
+                    displayImage(data.imageData, data.mimeType);
+                });
+
+                socket.on('criminal-face-edited', (data) => {
+                    log(`Criminal face edited: ${data.editInstruction}`);
+                    displayImage(data.imageData, data.mimeType);
+                });
+
+                socket.on('multiple-angles-generated', (data) => {
+                    log(`Generated ${data.results.length} angle views`);
+                    if (data.results.length > 0) {
+                        displayImage(data.results[0].imageData, data.results[0].mimeType);
+                    }
+                });
+
+                socket.on('rate-limit-exceeded', (data) => {
+                    log(`Rate limit exceeded for ${data.service}: ${data.message}`, 'warning');
+                    updateStatus('warning', `Rate limit exceeded: ${data.service}`);
+                });
+
+                socket.on('error', (data) => {
+                    log(`Error: ${data.message}`, 'error');
+                    updateStatus('warning', `Error: ${data.message}`);
+                });
+
+                socket.on('detective-session-ended', () => {
+                    sessionActive = false;
+                    updateButtons();
+                    log('Detective session ended');
+                    document.getElementById('sessionStatus').textContent = 'No active session';
+                });
+
+            } catch (error) {
+                log(`Connection error: ${error.message}`, 'error');
+                updateStatus('disconnected', 'Connection failed');
+            }
+        }
+
+        function disconnect() {
+            if (socket) {
+                socket.disconnect();
+                socket = null;
+            }
+        }
+
+        function startDetectiveSession() {
+            if (socket && isConnected) {
+                socket.emit('start-detective-session');
+                log('Starting detective session...');
+            }
+        }
+
+        function endDetectiveSession() {
+            if (socket && isConnected) {
+                socket.emit('end-detective-session');
+                log('Ending detective session...');
+            }
+        }
+
+        function simulateVoiceInput() {
+            const input = document.getElementById('voiceInput').value;
+            if (socket && isConnected && input.trim()) {
+                // Simulate voice input with text (for testing)
+                const audioData = btoa(input); // Simple base64 encoding of text
+                socket.emit('witness-voice-input', {
+                    audioData: audioData,
+                    mimeType: 'text/plain' // Simulated
+                });
+                log(`Simulated voice input: ${input}`);
+                document.getElementById('voiceInput').value = '';
+            }
+        }
+
+        function generateImage() {
+            const description = document.getElementById('imageDescription').value;
+            if (socket && isConnected && description.trim()) {
+                socket.emit('generate-criminal-face', {
+                    description: description
+                });
+                log(`Generating image for: ${description}`);
+            }
+        }
+
+        function generateMultipleAngles() {
+            const description = document.getElementById('imageDescription').value;
+            if (socket && isConnected && description.trim()) {
+                socket.emit('generate-multiple-angles', {
+                    description: description
+                });
+                log(`Generating multiple angles for: ${description}`);
+            }
+        }
+
+        function displayImage(imageData, mimeType) {
+            const imageContainer = document.getElementById('imageContainer');
+            const imageElement = document.getElementById('generatedImage');
+            
+            imageElement.src = `data:${mimeType};base64,${imageData}`;
+            imageContainer.style.display = 'block';
+        }
+
+        function checkServerStatus() {
+            fetch('http://localhost:3001/api/status')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('serverStatus').innerHTML = `
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                    log('Server status retrieved');
+                })
+                .catch(error => {
+                    log(`Error checking server status: ${error.message}`, 'error');
+                });
+        }
+
+        function clearLog() {
+            document.getElementById('log').textContent = '';
+        }
+
+        // Initialize
+        updateButtons();
+        log('Criminal Finder Backend Test Client initialized');
+    </script>
+</body>
+</html>
